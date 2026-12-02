@@ -1,33 +1,26 @@
 const contenitore = document.querySelector('.event-grid');
 
-const URL_EVENTI = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTfPw63StnbziV9xG9XUn1giHELk6eNwBOCxCNp9sDauJqNd5m8n-0ZDT6blXvXClBcgsZZ5WqDiNOQ/pub?gid=1887893279&single=true&output=csv';
-const URL_SEDI = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTfPw63StnbziV9xG9XUn1giHELk6eNwBOCxCNp9sDauJqNd5m8n-0ZDT6blXvXClBcgsZZ5WqDiNOQ/pub?gid=1011109759&single=true&output=csv';
-
 async function caricaProgramma() {
   // Stato 1: Caricamento
   contenitore.innerHTML = '<p>Caricamento del programma...</p>';
 
   try {
-    const rispostaEventi = await fetch(URL_EVENTI);
-    const rispostaSedi = await fetch(URL_SEDI);
+    const { data: eventi, error: erroreEventi } = await database
+      .from('eventi')
+      .select('*')
+      .order('id');
 
-    if (!rispostaEventi.ok || !rispostaSedi.ok) {
-      throw new Error('Errore nel caricamento dei dati CSV');
+    const { data: sedi, error: erroreSedi } = await database
+      .from('sedi')
+      .select('*')
+      .order('id');
+
+    if (erroreEventi || erroreSedi) {
+      throw new Error('Errore nel caricamento dei dati da Supabase');
     }
-
-    const testoEventi = await rispostaEventi.text();
-    const testoSedi = await rispostaSedi.text();
-
-    // Controllo nel caso Google restituisca una pagina HTML di errore invece del CSV
-    if (testoEventi.trim().startsWith('<') || testoSedi.trim().startsWith('<')) {
-      throw new Error('Risposta non valida: formato HTML ricevuto al posto del CSV');
-    }
-
-    const eventi = Papa.parse(testoEventi, { header: true, skipEmptyLines: true }).data;
-    const sedi = Papa.parse(testoSedi, { header: true, skipEmptyLines: true }).data;
 
     // Stato 2: Vuoto
-    if (eventi.length === 0) {
+    if (!eventi || eventi.length === 0) {
       contenitore.innerHTML = '<p>Nessun evento in programma.</p>';
       return;
     }
@@ -36,10 +29,9 @@ async function caricaProgramma() {
     contenitore.innerHTML = '';
 
     eventi.forEach(evento => {
-      // Confronto sicuro tra stringhe (nel CSV tutti i valori sono testo)
-      const sede = sedi.find(s => String(s.id).trim() === String(evento.sede_id).trim());
-      const nomeSede = sede ? sede.nome : 'Sede da definire';
-
+      // Confronto diretto tra numeri (int8)
+      const sede = sedi.find(s => s.id === evento.sede_id);
+      const nomeSede = sede ? `${sede.nome} — ${sede.luogo}` : 'Sede da definire';
       const dataTesto = evento.data === '2026-06-12' ? 'Venerdì 12 giugno' : 'Sabato 13 giugno';
 
       const card = `
