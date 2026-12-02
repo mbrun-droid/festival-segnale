@@ -9,3 +9,9 @@
 **Uso e modifiche:** Ho creato `dati/eventi.csv` e `dati/sedi.csv`, importato i dati su Google Sheets disattivando la conversione automatica dei formati e pubblicato le tre schede (`eventi`, `sedi`, `notizie`) in CSV. Ho collegato gli URL pubblicati in `programma.js` gestendo il confronto testuale per `sede_id`.
 **Problemi e soluzioni:** Ho verificato che i link pubblicati differiscono solo per il parametro `gid`. Ho spostato `resoconto-ai.md` nella cartella corretta `progettazione/`.
 **Verifica:** Controllato tramite Live Preview che i 6 eventi e le relative sedi si carichino correttamente dal foglio Google.
+
+## Sessione Esercitazione 10 - 2 Dicembre
+**Richieste e proposte:** Ho chiesto supporto per configurare le tabelle `sedi` ed `eventi` su Supabase (chiavi primarie, chiave esterna `sede_id`, policy RLS e permessi SQL) e per riscrivere `programma.html`, `programma.js`, `info.html` e `info.js` usando `supabase-js` al posto di Papa Parse.
+**Uso e modifiche:** Ho aggiornato `dati/sedi.csv` con i 5 nuovi campi, importato i dati su Supabase, creato `database.js` con Project URL (senza `/rest/v1/`) e Publishable Key, e aggiornato le pagine Programma e Info e luoghi per generare dinamicamente eventi, galleria Swiper e schede delle sedi.
+**Problemi e soluzioni:** Durante l'importazione CSV su Supabase ho confermato prima la finestra di anteprima per accedere alla configurazione della chiave primaria. Ho verificato la presenza di `database.js` nella cartella principale per evitare errori 404.
+**Verifica:** Controllato tramite Live Preview che i 6 eventi, la galleria Swiper, le 3 sedi con i rispettivi eventi ospitati, la mappa uMap e il meteo si carichino senza errori in Console.
